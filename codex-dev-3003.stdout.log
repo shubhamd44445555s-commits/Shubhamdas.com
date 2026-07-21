@@ -1,0 +1,15 @@
+   ▲ Next.js 15.5.20
+   - Local:        http://127.0.0.1:3003
+   - Network:      http://127.0.0.1:3003
+   - Experiments (use with caution):
+     ⨯ devtoolSegmentExplorer
+
+ ✓ Starting...
+ ✓ Ready in 8.8s
+ ○ Compiling / ...
+ ✓ Compiled / in 7.1s (1527 modules)
+ GET / 200 in 1015ms
+ GET / 200 in 2087ms
+ ○ Compiling /icon.svg ...
+ ✓ Compiled /icon.svg in 2.1s (889 modules)
+ GET /icon.svg 200 in 3561ms
