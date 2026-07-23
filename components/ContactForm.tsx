@@ -77,17 +77,33 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
     setMessage("");
 
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data)
+      const formData = new URLSearchParams({
+        "form-name": "audit-request",
+        subject: "New audit request from shubhamdas.com",
+        fullName: parsed.data.fullName,
+        email: parsed.data.email,
+        company: parsed.data.company,
+        productUrl: parsed.data.productUrl,
+        productStage: parsed.data.productStage,
+        service: parsed.data.service,
+        whatToTest: parsed.data.whatToTest,
+        platforms: parsed.data.platforms,
+        keyFlow: parsed.data.keyFlow,
+        deadline: parsed.data.deadline || "Not provided",
+        details: parsed.data.details || "Not provided",
+        consent: "Confirmed"
       });
-      const result = (await response.json()) as { message?: string; error?: string };
+
+      const response = await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString()
+      });
       if (!response.ok) {
-        throw new Error(result.error || "The request could not be sent.");
+        throw new Error("The request could not be sent.");
       }
       setStatus("success");
-      setMessage(result.message || "Your audit request has been sent.");
+      setMessage("Thanks. Your audit request has been sent. Shubham will reply by email.");
       setValues(initialValues);
     } catch (error) {
       setStatus("error");
@@ -100,9 +116,21 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="surface p-5 sm:p-7 lg:p-8" noValidate>
+    <form
+      name="audit-request"
+      method="POST"
+      data-netlify="true"
+      data-netlify-honeypot="bot-field"
+      onSubmit={onSubmit}
+      className="surface p-5 sm:p-7 lg:p-8"
+      noValidate
+    >
+      <input type="hidden" name="form-name" value="audit-request" />
+      <input type="hidden" name="subject" value="New audit request from shubhamdas.com" />
+      <input type="text" name="bot-field" className="hidden" tabIndex={-1} autoComplete="off" />
       <div className="grid gap-5 md:grid-cols-2">
         <TextField
+          name="fullName"
           label="Full name"
           value={values.fullName}
           error={errors.fullName}
@@ -110,6 +138,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
           onChange={(value) => updateValue("fullName", value)}
         />
         <TextField
+          name="email"
           label="Work email"
           type="email"
           value={values.email}
@@ -118,6 +147,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
           onChange={(value) => updateValue("email", value)}
         />
         <TextField
+          name="company"
           label="Company / product name"
           value={values.company}
           error={errors.company}
@@ -125,6 +155,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
           onChange={(value) => updateValue("company", value)}
         />
         <TextField
+          name="productUrl"
           label="Product URL"
           type="url"
           value={values.productUrl}
@@ -133,6 +164,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
           onChange={(value) => updateValue("productUrl", value)}
         />
         <SelectField
+          name="productStage"
           label="Product stage"
           value={values.productStage}
           options={productStages}
@@ -140,6 +172,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
           onChange={(value) => updateValue("productStage", value)}
         />
         <SelectField
+          name="service"
           label="Service required"
           value={values.service}
           options={serviceOptions}
@@ -147,6 +180,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
           onChange={(value) => updateValue("service", value)}
         />
         <SelectField
+          name="platforms"
           label="Preferred platforms"
           value={values.platforms}
           options={platformOptions}
@@ -154,6 +188,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
           onChange={(value) => updateValue("platforms", value)}
         />
         <TextField
+          name="deadline"
           label="Deadline"
           value={values.deadline || ""}
           error={errors.deadline}
@@ -161,18 +196,21 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
           onChange={(value) => updateValue("deadline", value)}
         />
         <TextArea
+          name="whatToTest"
           label="What should be tested?"
           value={values.whatToTest}
           error={errors.whatToTest}
           onChange={(value) => updateValue("whatToTest", value)}
         />
         <TextArea
+          name="keyFlow"
           label="Key user flow"
           value={values.keyFlow}
           error={errors.keyFlow}
           onChange={(value) => updateValue("keyFlow", value)}
         />
         <TextArea
+          name="details"
           label="Additional details"
           value={values.details || ""}
           error={errors.details}
@@ -190,6 +228,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
 
       <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-[1.1rem] border border-white/10 bg-white/[0.035] p-4 text-sm leading-6 text-slate-300 transition hover:border-white/20">
         <input
+          name="consent"
           type="checkbox"
           checked={values.consent}
           onChange={(event) => updateValue("consent", event.target.checked)}
@@ -250,6 +289,7 @@ export function ContactForm({ defaultPlan }: { defaultPlan?: string }) {
 }
 
 function TextField({
+  name,
   label,
   value,
   onChange,
@@ -258,6 +298,7 @@ function TextField({
   placeholder,
   autoComplete
 }: {
+  name: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -270,6 +311,7 @@ function TextField({
     <label className="grid gap-2 text-sm font-semibold text-slate-200">
       {label}
       <input
+        name={name}
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -284,12 +326,14 @@ function TextField({
 }
 
 function SelectField<T extends readonly string[]>({
+  name,
   label,
   value,
   options,
   onChange,
   error
 }: {
+  name: string;
   label: string;
   value: T[number];
   options: T;
@@ -300,6 +344,7 @@ function SelectField<T extends readonly string[]>({
     <label className="grid gap-2 text-sm font-semibold text-slate-200">
       {label}
       <select
+        name={name}
         value={value}
         onChange={(event) => onChange(event.target.value as T[number])}
         aria-invalid={Boolean(error)}
@@ -317,6 +362,7 @@ function SelectField<T extends readonly string[]>({
 }
 
 function TextArea({
+  name,
   label,
   value,
   onChange,
@@ -324,6 +370,7 @@ function TextArea({
   placeholder,
   className
 }: {
+  name: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -335,6 +382,7 @@ function TextArea({
     <label className={cn("grid gap-2 text-sm font-semibold text-slate-200", className)}>
       {label}
       <textarea
+        name={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
@@ -349,4 +397,3 @@ function TextArea({
     </label>
   );
 }
-
