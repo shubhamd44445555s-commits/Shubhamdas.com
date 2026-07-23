@@ -26,16 +26,9 @@ npm audit --audit-level=moderate
 
 ## Contact Form
 
-Create `.env.local` from `.env.example` and set:
+The contact form uses Netlify Forms with AJAX submission and a honeypot field. Netlify detects the static form definition in `public/__forms.html` during deployment and stores verified submissions in the site dashboard.
 
-```bash
-RESEND_API_KEY=
-CONTACT_EMAIL=contact@shubhamdas.com
-CONTACT_FROM=ShubhamDas.com <notifications@shubhamdas.com>
-NEXT_PUBLIC_SITE_URL=https://shubhamdas.com
-```
-
-Without `RESEND_API_KEY`, the contact API validates input but returns a safe configuration error instead of pretending to send email.
+To receive email alerts, add a form submission notification for `contact@shubhamdas.com` under Netlify project notifications. Submissions remain available in the Netlify dashboard even without an email notification hook.
 
 ## Content Updates
 
